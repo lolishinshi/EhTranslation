@@ -9,16 +9,206 @@
 #   "english tag" = { name = "中文译名", intro = "说明", links = "" }
 #
 # 规则：
+#   - patch.py 会先统一剥离全库译名中的装饰性 Emoji，再应用本覆盖表
 #   - 标签在上游已存在时：覆盖 name（保留上游原有的 intro / links，除非显式指定）
 #   - 标签在上游不存在时：新增该标签条目，并自动更新对应 namespace 的 count
 #   - 推送本文件到默认分支后，GitHub Actions 会自动重新打包并发布 db.text.json
-#
-# 示例：
-# [female]
-# "lolicon" = "萝莉"
 
 [female]
+# --- 明显误译 / 机翻腔 / 语义偏差 ---
+"animegao" = "动漫头壳"
+#"apparel bukkake" = "衣物射精"
+"body painting" = "人体彩绘"
+"body writing" = "身体涂鸦"
+#"catfight" = "女子扭打"
+"clothed male nude female" = "男衣女裸"
+"depth grading" = "深度刻度"
+#"domination loss" = "主导权丧失"
+#"dougi" = "道服"
+"emotionless sex" = "无表情性交"
+"eye-covering bang" = "遮眼刘海"
+"fingering" = "指交"
+"infantilism" = "婴儿扮演"
+"kneepit sex" = "膝窝交"
+"knotted penis" = "带结阴茎"
+"large insertions" = "巨物插入"
+"masked face" = "蒙面"
+"mind break" = "被玩坏"
+"pixie cut" = "精灵短发"
+"ponygirl" = "马具人宠"
+"property tag" = "所有物标记"
+"real doll" = "实体娃娃"
+"reptile" = "爬行动物"
+"ruined orgasm" = "残缺高潮"
+"shapening" = "几何化"
+"solo action" = "单人行为"
+"stirrup legwear" = "踩脚袜"
+"unusual pupils" = "特殊瞳孔"
+
+# --- 双性中性化 / 性别对位 / 防撞名 ---
+"ball-less shemale" = "无蛋女人妖"
 "bbw" = "胖女人"
+"cow" = "母牛"
+"lactation" = "泌乳"
+"lioness" = "雌狮"
+"mermaid" = "女人鱼"
+"old lady" = "老年女性"
+"shemale" = "女人妖"
+"unbirth" = "逆分娩"
+
+# --- 福瑞系列 ---
+"animal on animal" = "兽与兽"
+"animal on furry" = "兽与福瑞"
+"furry" = "福瑞"
+"human on furry" = "人与福瑞"
+
+# --- 玩梗词规范化 ---
+"autofellatio" = "自口交"
+"double blowjob" = "双茎口交"
+"multiple penises" = "多阴茎"
+"small penis" = "小根"
+
+# --- 职业装统一 ---
+"butler" = "管家装"
+"cheerleader" = "啦啦队服"
+"policewoman" = "女警服"
+"stewardess" = "女空乘服"
+
+# --- 行为 / 膨胀 / 比例系列统一 ---
+"armpit licking" = "舔腋"
+"ball sucking" = "舔蛋"
+"balljob" = "蛋交"
+"balls expansion" = "睾丸膨胀"
+"clit growth" = "阴蒂增大"
+"eye penetration" = "眼部插入"
+"low scat" = "低比例粪便"
+"muscle growth" = "肌肉增长"
+"navel fuck" = "肚脐交"
+"penis enlargement" = "阴茎增大"
+
+# --- 兽耳 / 人外系列统一为「XX娘」 ---
+"alien girl" = "外星娘"
+"bear girl" = "熊娘"
+"bee girl" = "蜂娘"
+"catgirl" = "猫娘"
+"cowgirl" = "牛娘"
+"deer girl" = "鹿娘"
+"demon girl" = "恶魔娘"
+"dog girl" = "犬娘"
+"elephant girl" = "象娘"
+"fox girl" = "狐娘"
+"frog girl" = "青蛙娘"
+"horse girl" = "马娘"
+"hyena girl" = "鬣狗娘"
+"insect girl" = "昆虫娘"
+"kangaroo girl" = "袋鼠娘"
+"lizard girl" = "蜥蜴娘"
+"monkey girl" = "猴娘"
+"mouse girl" = "鼠娘"
+"mushroom girl" = "蘑菇娘"
+"otter girl" = "水獭娘"
+"pig girl" = "猪娘"
+"plant girl" = "植物娘"
+"raccoon girl" = "浣熊娘"
+"rhinoceros girl" = "犀牛娘"
+"shark girl" = "鲨鱼娘"
+"sheep girl" = "羊娘"
+"slime girl" = "史莱姆娘"
+"snail girl" = "蜗牛娘"
+"snake girl" = "蛇娘"
+"wolf girl" = "狼娘"
 
 [male]
+# --- 明显误译 / 机翻腔 / 语义偏差 ---
+"animegao" = "动漫头壳"
+#"apparel bukkake" = "衣物射精"
+"body painting" = "人体彩绘"
+"body writing" = "身体涂鸦"
+"clothed female nude male" = "女衣男裸"
+"depth grading" = "深度刻度"
+#"domination loss" = "主导权丧失"
+#"dougi" = "道服"
+"emotionless sex" = "无表情性交"
+"eye-covering bang" = "遮眼刘海"
+"infantilism" = "婴儿扮演"
+"knotted penis" = "带结阴茎"
+"large insertions" = "巨物插入"
+"masked face" = "蒙面"
+"mind break" = "被玩坏"
+"pixie cut" = "精灵短发"
+"property tag" = "所有物标记"
+"reptile" = "爬行动物"
+"ruined orgasm" = "残缺高潮"
+"solo action" = "单人行为"
+"stirrup legwear" = "踩脚袜"
+"unusual pupils" = "特殊瞳孔"
+
+# --- 双性中性化 / 性别对位 / 防撞名 ---
 "bbm" = "胖男人"
+"bull" = "公牛"
+"cuntboy" = "男人妖"
+"lactation" = "泌乳"
+"lion" = "雄狮"
+"merman" = "男人鱼"
+"old man" = "老年男性"
+"toddlercon" = "幼男"
+"unbirth" = "逆分娩"
+
+# --- 福瑞系列 ---
+"animal on animal" = "兽与兽"
+"animal on furry" = "兽与福瑞"
+"furry" = "福瑞"
+"human on furry" = "人与福瑞"
+
+# --- 玩梗词规范化 ---
+"autofellatio" = "自口交"
+"double blowjob" = "双茎口交"
+"multiple penises" = "多阴茎"
+"small penis" = "小根"
+
+# --- 职业装统一 ---
+"butler" = "管家装"
+"cheerleader" = "啦啦队服"
+"policeman" = "男警服"
+"stewardess" = "女空乘服"
+
+# --- 行为 / 膨胀 / 比例系列统一 ---
+"armpit licking" = "舔腋"
+"ball sucking" = "舔蛋"
+"balljob" = "蛋交"
+"balls expansion" = "睾丸膨胀"
+"eye penetration" = "眼部插入"
+"low scat" = "低比例粪便"
+"muscle growth" = "肌肉增长"
+"navel fuck" = "肚脐交"
+"penis enlargement" = "阴茎增大"
+
+# --- 兽耳 / 人外系列统一为「XX男」 ---
+"bear boy" = "熊男"
+"bunny boy" = "兔男郎"
+"deer boy" = "鹿男"
+"dog boy" = "犬男"
+"elephant boy" = "象男"
+"frog boy" = "青蛙男"
+"horse boy" = "马男"
+"hyena boy" = "鬣狗男"
+"insect boy" = "昆虫男"
+"kangaroo boy" = "袋鼠男"
+"lizard guy" = "蜥蜴男"
+"monkey boy" = "猴男"
+"mouse boy" = "鼠男"
+"otter boy" = "水獭男"
+"plant boy" = "植物男"
+"raccoon boy" = "浣熊男"
+"rhinoceros boy" = "犀牛男"
+"shark boy" = "鲨鱼男"
+"sheep boy" = "羊男"
+"slime boy" = "史莱姆男"
+"wolf boy" = "狼男"
+
+[mixed]
+# --- 福瑞系列 ---
+"animal on animal" = "兽与兽"
+
+# --- 3P 系列对齐 ABA ---
+"ttm threesome" = "扶男扶3P"
