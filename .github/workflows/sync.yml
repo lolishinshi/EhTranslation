@@ -1,0 +1,158 @@
+name: Sync EhTagTranslation
+
+on:
+  schedule:
+    # 每天 UTC 02:00（北京时间 10:00）检查上游更新
+    - cron: "0 2 * * *"
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "overrides.toml"
+      - "patch.py"
+      - ".github/workflows/sync.yml"
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "强制重新构建并发布（即使上游未更新）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-translation
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Check upstream release
+        id: upstream
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          EVENT_NAME: ${{ github.event_name }}
+          FORCE_RUN: ${{ inputs.force || 'false' }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import urllib.request
+          from pathlib import Path
+
+          api_url = "https://api.github.com/repos/EhTagTranslation/Database/releases/latest"
+          headers = {
+              "Accept": "application/vnd.github+json",
+              "User-Agent": "EhTranslation-Sync",
+          }
+          token = os.environ.get("GH_TOKEN")
+          if token:
+              headers["Authorization"] = f"Bearer {token}"
+
+          req = urllib.request.Request(api_url, headers=headers)
+          with urllib.request.urlopen(req, timeout=30) as resp:
+              release = json.load(resp)
+
+          asset = next(
+              (a for a in release.get("assets", []) if a.get("name") == "db.text.json"),
+              None,
+          )
+          if not asset:
+              raise SystemExit("上游最新 Release 中未找到 db.text.json")
+
+          latest = {
+              "repo": "EhTagTranslation/Database",
+              "tag_name": release["tag_name"],
+              "published_at": release.get("published_at", ""),
+              "asset_updated_at": asset.get("updated_at", ""),
+              "download_url": asset["browser_download_url"],
+          }
+
+          state_path = Path("upstream.json")
+          current = json.loads(state_path.read_text(encoding="utf-8")) if state_path.exists() else {}
+
+          upstream_changed = (
+              current.get("tag_name") != latest["tag_name"]
+              or current.get("asset_updated_at") != latest["asset_updated_at"]
+          )
+          event_name = os.environ["EVENT_NAME"]
+          force_run = os.environ.get("FORCE_RUN", "").lower() == "true"
+          should_run = upstream_changed or event_name in ("push", "workflow_dispatch") or force_run
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as out:
+              out.write(f"should_run={'true' if should_run else 'false'}\n")
+              out.write(f"tag_name={latest['tag_name']}\n")
+              out.write(f"published_at={latest['published_at']}\n")
+              out.write(f"asset_updated_at={latest['asset_updated_at']}\n")
+              out.write(f"download_url={latest['download_url']}\n")
+
+          print(f"upstream_changed={upstream_changed}, event={event_name}, should_run={should_run}")
+          PY
+
+      - name: Download upstream db.text.json and apply overrides
+        if: steps.upstream.outputs.should_run == 'true'
+        env:
+          DOWNLOAD_URL: ${{ steps.upstream.outputs.download_url }}
+        run: |
+          curl -fsSL -H "User-Agent: EhTranslation-Sync" "$DOWNLOAD_URL" -o upstream-db.text.json
+          python3 patch.py --input upstream-db.text.json --overrides overrides.toml --output db.text.json
+
+      - name: Update upstream.json and keep repository active
+        if: steps.upstream.outputs.should_run == 'true'
+        env:
+          TAG_NAME: ${{ steps.upstream.outputs.tag_name }}
+          PUBLISHED_AT: ${{ steps.upstream.outputs.published_at }}
+          ASSET_UPDATED_AT: ${{ steps.upstream.outputs.asset_updated_at }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          data = {
+              "repo": "EhTagTranslation/Database",
+              "tag_name": os.environ["TAG_NAME"],
+              "published_at": os.environ["PUBLISHED_AT"],
+              "asset_updated_at": os.environ["ASSET_UPDATED_AT"],
+          }
+          Path("upstream.json").write_text(
+              json.dumps(data, ensure_ascii=False, indent=2) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+          if [ -n "$(git status --porcelain upstream.json)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add upstream.json
+            git commit -m "chore: sync upstream ${TAG_NAME}"
+            git push
+          fi
+
+      - name: Publish db.text.json to latest release
+        if: steps.upstream.outputs.should_run == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG_NAME: ${{ steps.upstream.outputs.tag_name }}
+          ASSET_UPDATED_AT: ${{ steps.upstream.outputs.asset_updated_at }}
+        run: |
+          NOTES=$(cat <<EOF
+          基于上游 [EhTagTranslation/Database](https://github.com/EhTagTranslation/Database) 自动合并 \`overrides.toml\` 生成。
+
+          - 上游版本：\`${TAG_NAME}\`
+          - 上游资产更新时间：\`${ASSET_UPDATED_AT}\`
+          EOF
+          )
+
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest db.text.json --clobber
+            gh release edit latest --title "Latest" --notes "$NOTES"
+          else
+            gh release create latest db.text.json --title "Latest" --notes "$NOTES"
+          fi

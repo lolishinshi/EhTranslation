@@ -1,0 +1,24 @@
+# 自定义 E-Hentai 标签翻译覆盖表
+#
+# 格式：
+#   [namespace]
+#   "english tag" = "中文译名"
+#
+# 或同时覆盖 intro / links：
+#   [namespace]
+#   "english tag" = { name = "中文译名", intro = "说明", links = "" }
+#
+# 规则：
+#   - 标签在上游已存在时：覆盖 name（保留上游原有的 intro / links，除非显式指定）
+#   - 标签在上游不存在时：新增该标签条目，并自动更新对应 namespace 的 count
+#   - 推送本文件到默认分支后，GitHub Actions 会自动重新打包并发布 db.text.json
+#
+# 示例：
+# [female]
+# "lolicon" = "萝莉"
+
+[female]
+"bbw" = "胖女人"
+
+[male]
+"bbm" = "胖男人"
