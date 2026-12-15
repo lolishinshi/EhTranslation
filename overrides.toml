@@ -12,7 +12,10 @@
 #   - patch.py 会先统一剥离全库译名中的装饰性 Emoji，再应用本覆盖表
 #   - 标签在上游已存在时：覆盖 name（保留上游原有的 intro / links，除非显式指定）
 #   - 标签在上游不存在时：新增该标签条目，并自动更新对应 namespace 的 count
-#   - 推送本文件到默认分支后，GitHub Actions 会自动重新打包并发布 db.text.json
+#   - 推送本文件到默认分支后，GitHub Actions 会自动重新打包并发布 db.text.json 与 db.html.json
+
+[artist]
+"kedama gyuunyuu" = "玉之けだま"
 
 [female]
 # --- 明显误译 / 机翻腔 / 语义偏差 ---

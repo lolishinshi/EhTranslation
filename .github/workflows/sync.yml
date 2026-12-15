@@ -59,19 +59,23 @@ jobs:
           with urllib.request.urlopen(req, timeout=30) as resp:
               release = json.load(resp)
 
-          asset = next(
-              (a for a in release.get("assets", []) if a.get("name") == "db.text.json"),
-              None,
-          )
-          if not asset:
-              raise SystemExit("上游最新 Release 中未找到 db.text.json")
+          assets = {a.get("name"): a for a in release.get("assets", [])}
+          text_asset = assets.get("db.text.json")
+          html_asset = assets.get("db.html.json")
+          if not text_asset or not html_asset:
+              missing = [name for name in ("db.text.json", "db.html.json") if name not in assets]
+              raise SystemExit(f"上游最新 Release 中未找到资产: {', '.join(missing)}")
 
           latest = {
               "repo": "EhTagTranslation/Database",
               "tag_name": release["tag_name"],
               "published_at": release.get("published_at", ""),
-              "asset_updated_at": asset.get("updated_at", ""),
-              "download_url": asset["browser_download_url"],
+              "asset_updated_at": max(
+                  text_asset.get("updated_at", ""),
+                  html_asset.get("updated_at", ""),
+              ),
+              "text_download_url": text_asset["browser_download_url"],
+              "html_download_url": html_asset["browser_download_url"],
           }
 
           state_path = Path("upstream.json")
@@ -90,18 +94,22 @@ jobs:
               out.write(f"tag_name={latest['tag_name']}\n")
               out.write(f"published_at={latest['published_at']}\n")
               out.write(f"asset_updated_at={latest['asset_updated_at']}\n")
-              out.write(f"download_url={latest['download_url']}\n")
+              out.write(f"text_download_url={latest['text_download_url']}\n")
+              out.write(f"html_download_url={latest['html_download_url']}\n")
 
           print(f"upstream_changed={upstream_changed}, event={event_name}, should_run={should_run}")
           PY
 
-      - name: Download upstream db.text.json and apply overrides
+      - name: Download upstream databases and apply overrides
         if: steps.upstream.outputs.should_run == 'true'
         env:
-          DOWNLOAD_URL: ${{ steps.upstream.outputs.download_url }}
+          TEXT_DOWNLOAD_URL: ${{ steps.upstream.outputs.text_download_url }}
+          HTML_DOWNLOAD_URL: ${{ steps.upstream.outputs.html_download_url }}
         run: |
-          curl -fsSL -H "User-Agent: EhTranslation-Sync" "$DOWNLOAD_URL" -o upstream-db.text.json
+          curl -fsSL -H "User-Agent: EhTranslation-Sync" "$TEXT_DOWNLOAD_URL" -o upstream-db.text.json
+          curl -fsSL -H "User-Agent: EhTranslation-Sync" "$HTML_DOWNLOAD_URL" -o upstream-db.html.json
           python3 patch.py --input upstream-db.text.json --overrides overrides.toml --output db.text.json
+          python3 patch.py --input upstream-db.html.json --overrides overrides.toml --output db.html.json
 
       - name: Update upstream.json and keep repository active
         if: steps.upstream.outputs.should_run == 'true'
@@ -135,7 +143,7 @@ jobs:
             git push
           fi
 
-      - name: Publish db.text.json to latest release
+      - name: Publish databases to latest release
         if: steps.upstream.outputs.should_run == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -151,8 +159,8 @@ jobs:
           )
 
           if gh release view latest >/dev/null 2>&1; then
-            gh release upload latest db.text.json --clobber
+            gh release upload latest db.text.json db.html.json --clobber
             gh release edit latest --title "Latest" --notes "$NOTES"
           else
-            gh release create latest db.text.json --title "Latest" --notes "$NOTES"
+            gh release create latest db.text.json db.html.json --title "Latest" --notes "$NOTES"
           fi

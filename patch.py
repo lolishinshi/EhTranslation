@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""将 overrides.toml 中的自定义翻译合并到上游 db.text.json 中。"""
+"""将 overrides.toml 中的自定义翻译合并到上游 db.text.json / db.html.json 中。"""
 
 from __future__ import annotations
 
@@ -95,13 +95,17 @@ def apply_overrides(db: dict[str, Any], overrides: dict[str, Any]) -> tuple[int,
 
 def main() -> int:
     parser = argparse.ArgumentParser(
-        description="将自定义翻译覆盖表合并进 EhTagTranslation 的 db.text.json"
+        description="将自定义翻译覆盖表合并进 EhTagTranslation 的 db.text.json / db.html.json"
     )
-    parser.add_argument("--input", required=True, type=Path, help="上游 db.text.json 路径")
+    parser.add_argument(
+        "--input", required=True, type=Path, help="上游 db.text.json / db.html.json 路径"
+    )
     parser.add_argument(
         "--overrides", default=Path("overrides.toml"), type=Path, help="覆盖表 TOML 路径"
     )
-    parser.add_argument("--output", required=True, type=Path, help="输出 db.text.json 路径")
+    parser.add_argument(
+        "--output", required=True, type=Path, help="输出 db.text.json / db.html.json 路径"
+    )
     args = parser.parse_args()
 
     with args.input.open("r", encoding="utf-8") as f:
