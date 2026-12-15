@@ -4,7 +4,12 @@
 
 ## 使用方式
 
-最新打包产物位于本仓库的 [Releases / latest](https://github.com/lolishinshi/EhTranslation/releases/latest) 中的 `db.text.json` 与 `db.html.json`。
+最新打包产物同时发布在以下位置：
+
+- **GitHub Pages（推荐，支持 CORS，适用于 EhSyringe 用户脚本等前端直连）**：
+  - `https://lolishinshi.github.io/EhTranslation/db.html.json`
+  - `https://lolishinshi.github.io/EhTranslation/db.text.json`
+- **GitHub Releases**：[Releases / latest](https://github.com/lolishinshi/EhTranslation/releases/latest) 中的 `db.text.json` 与 `db.html.json`。
 
 ## 添加或修改翻译
 

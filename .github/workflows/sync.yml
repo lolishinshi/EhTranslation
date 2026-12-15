@@ -21,6 +21,8 @@ on:
 
 permissions:
   contents: write
+  pages: write
+  id-token: write
 
 concurrency:
   group: sync-translation
@@ -29,6 +31,8 @@ concurrency:
 jobs:
   sync:
     runs-on: ubuntu-latest
+    outputs:
+      should_run: ${{ steps.upstream.outputs.should_run }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -164,3 +168,32 @@ jobs:
           else
             gh release create latest db.text.json db.html.json --title "Latest" --notes "$NOTES"
           fi
+
+      - name: Prepare Pages directory
+        if: steps.upstream.outputs.should_run == 'true'
+        run: |
+          mkdir -p _site
+          cp db.text.json db.html.json upstream.json _site/
+          touch _site/.nojekyll
+
+      - name: Setup Pages
+        if: steps.upstream.outputs.should_run == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.upstream.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy-pages:
+    needs: sync
+    if: needs.sync.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
